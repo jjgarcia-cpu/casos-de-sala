@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Casos de sala</title>
+<style>
+:root{
+  --bg:#f7f3ec; --surface:#fffdf9; --ink:#1f2a2e; --muted:#5c676b; --line:#e4ddd1;
+  --accent:#1f6f6a; --accent-ink:#ffffff; --accent-soft:#e3f0ee;
+  --scene:#fff4df; --scene-line:#efdcb6;
+  --abre:#2c7a4b; --abre-bg:#e5f2e9;
+  --medio:#8a5f00; --medio-bg:#fbefd2;
+  --cierra:#a8442d; --cierra-bg:#f8e2da;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151a1c; --surface:#1e2528; --ink:#edf1ef; --muted:#a6b0b2; --line:#2e383b;
+    --accent:#5cbfb4; --accent-ink:#0c1e1c; --accent-soft:#1d3532;
+    --scene:#2a251c; --scene-line:#463c2a;
+    --abre:#86d4a1; --abre-bg:#1c3325;
+    --medio:#f0c466; --medio-bg:#3a3018;
+    --cierra:#f29f86; --cierra-bg:#3e251e;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151a1c; --surface:#1e2528; --ink:#edf1ef; --muted:#a6b0b2; --line:#2e383b;
+  --accent:#5cbfb4; --accent-ink:#0c1e1c; --accent-soft:#1d3532;
+  --scene:#2a251c; --scene-line:#463c2a;
+  --abre:#86d4a1; --abre-bg:#1c3325;
+  --medio:#f0c466; --medio-bg:#3a3018;
+  --cierra:#f29f86; --cierra-bg:#3e251e;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+h1,h2,h3{line-height:1.2;margin:0}
+h1{font-size:2rem;letter-spacing:-.01em}
+h2{font-size:1.45rem}
+h3{font-size:1rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit}
+.kicker{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700}
+.lead{color:var(--muted);margin-top:8px}
+.stack>*+*{margin-top:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:flex-start}
+.steps b{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;font-size:.9rem}
+.progress{display:flex;align-items:center;gap:12px;font-size:.9rem;color:var(--muted)}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;
+  border-radius:14px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;
+  cursor:pointer;padding:12px 16px;text-decoration:none;font-size:1rem}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.unit-title{margin:24px 0 8px}
+.list{display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);
+  border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:60px}
+.item .t{flex:1}
+.item .t small{display:block;color:var(--muted);font-size:.82rem}
+.dot{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.8rem}
+.dot.abre{background:var(--abre);border-color:var(--abre);color:var(--surface)}
+.dot.medio{background:var(--medio);border-color:var(--medio);color:var(--surface)}
+.dot.cierra{background:var(--cierra);border-color:var(--cierra);color:var(--surface)}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.back{background:none;border:0;color:var(--accent);font-weight:700;padding:10px 0;cursor:pointer;font-size:1rem}
+.count{font-size:.85rem;color:var(--muted)}
+.chip{display:inline-block;font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:99px;
+  background:var(--accent-soft);color:var(--accent)}
+.scene{background:var(--scene);border:1px solid var(--scene-line);border-radius:16px;padding:16px;font-size:1.05rem}
+.scene::before{content:"La escena";display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.question{font-weight:800;font-size:1.2rem}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;background:var(--surface);border:2px solid var(--line);
+  border-radius:14px;padding:14px;cursor:pointer;min-height:56px}
+.opt:active{transform:scale(.99)}
+.opt[disabled]{cursor:default}
+.opt .verdict{display:none}
+.answered .opt{border-width:2px}
+.answered .opt.abre{border-color:var(--abre);background:var(--abre-bg)}
+.answered .opt.medio{border-color:var(--medio);background:var(--medio-bg)}
+.answered .opt.cierra{border-color:var(--cierra);background:var(--cierra-bg)}
+.answered .opt .verdict{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.opt.abre .verdict{color:var(--abre)} .opt.medio .verdict{color:var(--medio)} .opt.cierra .verdict{color:var(--cierra)}
+.opt .mine{margin-left:auto;background:var(--ink);color:var(--surface);border-radius:99px;padding:2px 8px;
+  font-size:.7rem;letter-spacing:.03em}
+.opt .reading{display:none;margin-top:8px;font-size:.95rem;color:var(--ink)}
+.answered .opt .reading{display:block}
+.answered .opt .otext{font-weight:700}
+.msg{border-radius:14px;padding:14px;font-weight:600}
+.msg.abre{background:var(--abre-bg);color:var(--abre)}
+.msg.otro{background:var(--medio-bg);color:var(--medio)}
+.key{border-left:4px solid var(--accent)}
+.key p.big{font-size:1.05rem;font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:.85rem;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg)}
+.refs{margin:8px 0 0;padding-left:20px}
+.refs li{margin-top:4px}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.checks label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+.checks input{width:22px;height:22px;accent-color:var(--accent);flex:0 0 22px}
+.foot{color:var(--muted);font-size:.85rem;text-align:center;margin-top:28px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.85rem;padding:8px}
+.hidden{display:none !important}
+.levels{display:grid;gap:12px}
+.level{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:var(--surface);
+  border:2px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;box-shadow:var(--shadow)}
+.level .num{flex:0 0 44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;font-weight:800;font-size:1.3rem}
+.level .body{flex:1}
+.level .name{font-weight:800;font-size:1.15rem}
+.level .what{color:var(--muted);font-size:.95rem;margin-top:2px}
+.level .meta{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.82rem;color:var(--muted)}
+.level .meta .bar{height:6px}
+.level.suggest{border-color:var(--accent)}
+.hint{display:inline-block;font-size:.75rem;font-weight:800;color:var(--accent-ink);background:var(--accent);
+  padding:2px 8px;border-radius:99px;margin-bottom:6px}
+.concepts .opt.ok{border-color:var(--abre);background:var(--abre-bg)}
+.concepts .opt.no{border-color:var(--cierra);background:var(--cierra-bg);opacity:.75}
+.concepts .opt .tick{font-weight:800;margin-right:6px}
+.ask{background:var(--accent-soft);border-radius:16px;padding:16px}
+.ask .who{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.ask p.q{font-size:1.1rem;font-weight:700;margin-top:6px}
+.crosslink{background:none;border:0;color:var(--accent);font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 0;font-size:.95rem;text-align:left}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+
+<script>
+/* =========================================================
+   CONTENIDO. Cada caso cita la ficha de la que sale.
+   v: "abre" (abre posibilidades) · "medio" (a mitad de camino) · "cierra" (cierra posibilidades)
+   ========================================================= */
+const CASOS = [
+{
+  id:"teoria", unidad:"Unidad I", tema:"La disciplina",
+  titulo:"«La teoría no sirve para nada»",
+  escena:"Primera semana de prácticas. La docente de la sala te dice: «Olvidate de lo que te enseñan en el profesorado. Acá se aprende haciendo. La teoría no sirve para nada».",
+  pregunta:"¿Qué le respondés?",
+  opciones:[
+    {v:"medio", t:"Le das la razón: la práctica enseña más que los libros.",
+     l:"Tiene algo de cierto: la práctica también genera saber. Pero sin teoría las decisiones se toman con supuestos tácitos, heredados de la propia escolaridad, que nadie revisa. Como decía Lewin: no hay nada más práctico que una buena teoría."},
+    {v:"cierra", t:"Le explicás que la teoría dice lo que hay que hacer, y que en la sala hay que aplicarla.",
+     l:"Es el modelo de aplicación: la psicología dicta y la docente ejecuta. Borra las diferencias entre contextos e ignora el saber de la docente. Es justamente el modelo del que la disciplina se fue alejando."},
+    {v:"abre", t:"Le decís que la teoría sirve para leer lo que pasa en la sala, y que lo que pasa en la sala también le hace preguntas a la teoría.",
+     l:"Es el modelo de co-construcción y la idea de disciplina puente (Coll): el conocimiento circula en las dos direcciones. La docente es una profesional reflexiva: usa la teoría para interpretar y también genera saber desde su práctica."}
+  ],
+  clave:"La Psicología Educacional no es psicología «aplicada» al aula: es una disciplina puente, con objeto de estudio propio.",
+  autores:["Coll (disciplina puente, triple finalidad)","Lewin"],
+  fichas:["Material de lectura Clases 1 y 2 · puntos 1 a 3 y punto 6 (tres modos de relación)","Material de lectura Clases 3 y 4 · punto 3"],
+  oral:"Explicá qué significa que la Psicología Educacional sea una «disciplina puente» (Coll). Describí los tres modos de relación entre psicología y educación, y decí cuál elegís y por qué."
+},
+{
+  id:"brisa", unidad:"Unidad II", tema:"Oficio de alumno",
+  titulo:"La nena que no se queda en la ronda",
+  escena:"Primer mes en sala de 3. Cada vez que arman la ronda, Brisa se levanta y va a buscar los bloques. La preceptora comenta: «Esta nena no tiene límites. No sabe comportarse».",
+  pregunta:"¿Qué hacés?",
+  opciones:[
+    {v:"cierra", t:"Escribís en su carpeta «no tiene límites», así la docente del año que viene ya sabe.",
+     l:"Describe una esencia y no una conducta: el rótulo viaja con Brisa y organiza lo que esperen de ella. Es la vieja lógica del modelo patológico individual: algo falla en la nena, nunca en la propuesta."},
+    {v:"medio", t:"Cada vez que se levanta, la sentás aparte un ratito para que aprenda.",
+     l:"Es un castigo (Skinner): puede frenar la conducta, pero no le enseña qué es una ronda. Y por el currículum oculto (Jackson) Brisa aprende otra cosa: que ella es «la que molesta». Controla, pero no enseña."},
+    {v:"abre", t:"Enseñás la ronda como un ritual: la anticipás con una canción, le das un rol (traer el títere que la abre) y la repetís igual todos los días.",
+     l:"Ser alumno se aprende: es el oficio de alumno (Perrenoud). Brisa no tiene un déficit: todavía no conoce el ritual. Quien no trae esos códigos de su casa hace un doble aprendizaje, por eso la docente tiene que enseñarlo a propósito."}
+  ],
+  clave:"No es que Brisa «no sepa comportarse»: todavía no aprendió el oficio de alumno. Y ese oficio se enseña.",
+  autores:["Perrenoud (oficio de alumno)","Jackson (currículum oculto)"],
+  fichas:["Material de lectura Clases 3 y 4 · punto 2 (oficio de alumno y currículum oculto)","Material de lectura Clase 14 · punto 5 (describir conductas, no esencias)"],
+  oral:"Explicá qué son el oficio de alumno y el currículum oculto con el caso de Brisa. Sumá una idea de la Unidad IV: ¿qué pasa si en su carpeta queda escrito «no tiene límites»?"
+},
+{
+  id:"jugo", unidad:"Unidad II", tema:"Piaget y Vygotski",
+  titulo:"¿Quién tiene más jugo?",
+  escena:"Merienda en sala de 5. Joaquín y Lola tienen la misma cantidad de jugo, pero el vaso de Joaquín es alto y finito. Joaquín insiste: «¡Yo tengo más!». Lola le dice que no, pero no sabe explicar por qué.",
+  pregunta:"¿Qué hacés?",
+  opciones:[
+    {v:"medio", t:"Le mostrás a Joaquín que es la misma cantidad y le explicás por qué se equivoca.",
+     l:"Corregir no alcanza: para Piaget, el conocimiento no se transmite, se construye. Joaquín se fija en una sola dimensión, la altura: es la centración del período preoperatorio. Escucha tu explicación, pero su esquema sigue igual."},
+    {v:"abre", t:"Traés vasos y jarras de distintas formas, proponés trasvasar en grupitos y preguntás: «¿Y ahora quién tiene más?».",
+     l:"Provocás un conflicto cognitivo (Piaget): la realidad resiste al esquema y obliga a acomodarlo. Y como lo hacen en grupo, Lola y otros compañeros andamian a Joaquín dentro de su ZDP (Vygotski). Las dos teorías se complementan."},
+    {v:"cierra", t:"Lo dejás pasar: «A esa edad no lo entienden, ya lo va a entender solo».",
+     l:"Es leer a Piaget como «esperar al estadio». Vygotski discute justamente eso: la enseñanza no va detrás del desarrollo, lo impulsa. Lo que Joaquín hoy logra con ayuda, mañana lo hace solo: esa es la ZDP."}
+  ],
+  clave:"El error de Joaquín no es terquedad: muestra cómo piensa. El conflicto cognitivo y la ayuda de otros lo hacen avanzar.",
+  autores:["Piaget (conflicto cognitivo, centración)","Vygotski (ZDP, andamiaje)"],
+  fichas:["Material de lectura Clases 5 y 6 · puntos 2 y 3 (incluye el cuadro Piaget-Vygotski)"],
+  oral:"Compará qué haría con Joaquín una docente piagetiana y qué haría una vygotskiana. Usá estas palabras: centración, conflicto cognitivo, ZDP y andamiaje. Cerrá explicando por qué las dos teorías se complementan."
+},
+{
+  id:"stickers", unidad:"Unidad III", tema:"Motivación",
+  titulo:"La tabla de stickers",
+  escena:"Sala de 5. Martina se pasaba media hora dibujando, feliz. La docente de la otra sala te recomienda: «Poné una tabla de stickers: el que termina el dibujo se lleva una estrellita. A mí me funciona».",
+  pregunta:"¿Qué hacés?",
+  opciones:[
+    {v:"cierra", t:"Armás la tabla para toda la sala: dibujo terminado, estrellita.",
+     l:"A corto plazo funciona: es refuerzo positivo (Skinner). Pero Martina ya dibujaba por placer, y premiar algo que ya motiva por sí mismo puede apagarlo: es la sobrejustificación (Deci y Ryan). Deja de pensar «me gusta» y empieza a pensar «¿qué me dan?»."},
+    {v:"medio", t:"No usás premios, pero a cada uno le decís «¡Sos un genio!».",
+     l:"Levanta el ánimo un momento, pero es un elogio vacío: no dice qué hizo bien ni cómo repetirlo. Además pone el logro en una capacidad fija (Weiner), y cuando llega el error se cae todo junto."},
+    {v:"abre", t:"Le describís lo que hizo: «Mezclaste dos azules para el cielo. ¿Cómo se te ocurrió?».",
+     l:"Es feedback procesual: le da información para volver a lograrlo (autoeficacia, Bandura) y un reconocimiento sincero (autoestima). Pone el foco en la estrategia y el esfuerzo (Weiner) y deja intacto el placer de dibujar."}
+  ],
+  clave:"La motivación intrínseca es el motor más duradero. El premio puede convertirla en un intercambio.",
+  autores:["Deci y Ryan (sobrejustificación)","Bandura (autoeficacia)","Weiner (atribuciones)","Skinner (refuerzo)"],
+  fichas:["Material de lectura Clase 11 · puntos 1 y 2","Material de lectura Clases 3 y 4 · punto 4.2 (Skinner)"],
+  oral:"Explicá qué es la sobrejustificación con el caso de Martina. Conectalo con Skinner (Unidad II): ¿por qué el refuerzo «funciona» y aun así puede ser un problema?"
+},
+{
+  id:"vak", unidad:"Unidad III", tema:"Estilos de aprendizaje",
+  titulo:"La mesa de los kinestésicos",
+  escena:"Reunión de inicio de año. Una compañera propone: «Tomemos un test VAK a cada chico y armemos las mesas: la de los visuales, la de los auditivos y la de los kinestésicos».",
+  pregunta:"¿Qué decís?",
+  opciones:[
+    {v:"cierra", t:"Te parece bien: si cada uno aprende distinto, mejor separarlos según su estilo.",
+     l:"Hay poca evidencia de que enseñar «según el estilo» mejore el aprendizaje (Pashler y otros, 2008). Y el riesgo es la etiqueta: «es kinestésico» puede bajar lo que se espera de un chico. Ya sabemos lo que produce una expectativa baja (Pygmalión)."},
+    {v:"medio", t:"Proponés no hablar de estilos: la misma actividad, de la misma forma, para todos.",
+     l:"Los estilos no sirven para clasificar, pero sí para ampliar la mirada: recuerdan que no todos entran a un contenido por la misma puerta. Enseñar de una sola forma deja afuera a muchos."},
+    {v:"abre", t:"Proponés una secuencia que recorra el ciclo de Kolb con toda la sala: visita a una granja, dibujo, conversación y un libro para la biblioteca.",
+     l:"Recorrer el ciclo completo (Kolb) ofrece puntos de entrada para todos, sin encasillar a nadie. Es la idea del DUA que vimos en la Clase 10: la variedad es lo normal, así que se diseña variado desde el principio y para todos."}
+  ],
+  clave:"Los estilos son preferencias, no capacidades fijas. Sirven para diversificar la enseñanza, no para clasificar a los chicos.",
+  autores:["Kolb (ciclo experiencial)","Dunn y Dunn (VAK)","Pashler (la crítica)"],
+  fichas:["Material de lectura Clase 10 · puntos 1, 2, 3 y 5 (la mirada crítica)"],
+  oral:"Explicá qué es un estilo de aprendizaje y por qué no conviene usarlo para clasificar a los chicos. Usá a Kolb y conectalo con la Unidad IV: ¿qué tiene que ver una etiqueta con la educabilidad?"
+},
+{
+  id:"lautaro", unidad:"Unidad III", tema:"Resiliencia",
+  titulo:"El que «aguanta todo»",
+  escena:"Lautaro llegó a la sala de 4 en julio. Su familia se mudó tres veces este año. No participa, no pide nada y nunca se queja. Una compañera comenta: «Es re fuerte ese nene. Aguanta todo, no necesita nada».",
+  pregunta:"¿Qué hacés?",
+  opciones:[
+    {v:"cierra", t:"Coincidís: si no se queja, está bien. No hace falta tratarlo distinto.",
+     l:"Resiliencia no es «aguantar todo»: el chico que sufre en silencio suele pagar un costo que no se ve. La resiliencia es un proceso que se construye (Rutter, Uriarte), y nadie se vuelve resiliente en soledad: hacen falta vínculos y apoyos."},
+    {v:"medio", t:"Pedís un programa compensatorio para cubrir todo lo que le falta.",
+     l:"Es la perspectiva del riesgo: pregunta qué le falta al chico. Puede ser útil, pero mira solo el déficit y corre el riesgo de etiquetar. El enfoque de la resiliencia pregunta otra cosa: ¿qué tiene desde donde construir?"},
+    {v:"abre", t:"Lo recibís cada día por su nombre, le das una tarea real (regar las plantas) y le proponés desafíos que pueda lograr con ayuda.",
+     l:"Son tres de los seis pasos de Henderson y Milstein: afecto y apoyo, participación significativa y objetivos retadores. La docente es una constructora especial de resiliencia (Cyrulnik), y cada logro alcanzable construye autoeficacia (Bandura), que es un factor protector."}
+  ],
+  clave:"La resiliencia no se trae de nacimiento: se construye en la relación. La sala puede ser un factor protector.",
+  autores:["Uriarte y Rutter (resiliencia como proceso)","Henderson y Milstein (seis pasos)","Cyrulnik (el docente)"],
+  fichas:["Material de lectura Clase 12 · puntos 1, 2 y 4","Material de lectura Clase 11 · punto 1.2 (autoeficacia)"],
+  oral:"Explicá por qué «aguantar todo» no es resiliencia. Compará la perspectiva del riesgo con el enfoque de la resiliencia, y nombrá dos de los seis pasos de Henderson y Milstein con un ejemplo de sala."
+},
+{
+  id:"flores", unidad:"Unidad III", tema:"Creatividad",
+  titulo:"El cartel del Día de la Familia",
+  escena:"La directora pide un cartel para la puerta: «Que quede lindo y prolijo, que lo ven las familias». Tenés un molde de flor y papel crepé para que cada chico pegue el suyo.",
+  pregunta:"¿Qué hacés?",
+  opciones:[
+    {v:"cierra", t:"Usás el molde: veinte flores iguales, impecables.",
+     l:"Es el experimento de los conejos: manipular materiales no garantiza crear. Las flores pueden quedar prolijísimas y no ser productos creativos, porque les falta novedad. Robinson diría que la escuela nos va educando fuera de nuestra creatividad."},
+    {v:"abre", t:"Proponés: «Hagan una flor que se parezca a su familia», con materiales para elegir y algunos criterios. Cuelgan las veinte, todas distintas.",
+     l:"Cuidás el clima, la «p» que está en manos de la docente (las cuatro pes): libertad dentro de un encuadre, desafío y apoyo a las ideas (Ekvall). Y colgar las veinte, no solo la más prolija, le dice algo a cada chico."},
+    {v:"medio", t:"Dejás todo libre: sin consigna, que cada uno haga lo que quiera.",
+     l:"La libertad es parte del clima, pero Ekvall habla de libertad dentro de un encuadre, con desafío y compromiso. Sin ninguna consigna, muchos se quedan sin un punto de partida. Un clima creativo no es una sala sin docente."}
+  ],
+  clave:"La creatividad no es un don ni un lujo del arte: se cultiva o se entierra, y el clima lo pone la docente.",
+  autores:["Robinson","Ekvall (clima creativo)","Las cuatro pes"],
+  fichas:["Material de lectura Clase 13 · puntos 1, 2 y 4"],
+  oral:"Usá las cuatro pes para analizar el cartel hecho con molde. ¿Cuál de las cuatro está en tus manos y cómo la cambiarías? Nombrá a Robinson y a Ekvall."
+},
+{
+  id:"tiago", unidad:"Unidad IV", tema:"Educabilidad",
+  titulo:"Lo que dijo la directora",
+  escena:"Reunión de equipo en marzo. La directora habla de Tiago, de sala de 5: «Con esa familia, no se puede esperar mucho de él. No te gastes». Tiago casi no habla en la ronda y deja las actividades por la mitad.",
+  pregunta:"¿Qué hacés con Tiago?",
+  opciones:[
+    {v:"cierra", t:"Le simplificás las consignas para que no se frustre.",
+     l:"Parece cuidado, pero es el círculo de la sospecha (Baquero): la etiqueta organiza la práctica. Tiago recibe menos desafíos, aprende menos, y después eso se lee como prueba: «se ve que no podía». Es el efecto Pygmalión (Rosenthal y Jacobson) en acción."},
+    {v:"medio", t:"Pedís que lo evalúe el gabinete antes de hacer cualquier cosa.",
+     l:"Mirar al chico no está mal, pero si es lo primero y lo único que se hace, el problema queda dentro de Tiago: es el modelo del déficit. Mientras tanto, nadie revisa qué le ofrece la sala."},
+    {v:"abre", t:"Revisás qué le ofrece la sala, probás otras propuestas y registrás lo que logra en cada una.",
+     l:"Es la pregunta de Baquero: no «¿puede aprender?», sino «¿en qué condiciones aprende?». La educabilidad es una propiedad de la situación. Y los registros de lo que Tiago logra sirven como contraevidencia para desarmar la etiqueta."}
+  ],
+  clave:"La frase de la directora no describe a Tiago: le anticipa un futuro. La educabilidad no se diagnostica: se construye.",
+  autores:["Baquero (educabilidad bajo sospecha)","Rosenthal y Jacobson (efecto Pygmalión)"],
+  fichas:["Material de lectura Clase 14 · puntos 3, 4 y 5","Material de lectura Clase 11 · punto 4 (Pygmalión)"],
+  oral:"Explicá por qué la frase de la directora es peligrosa. Usá el círculo de la sospecha y el efecto Pygmalión, y terminá con lo que harías vos en la sala."
+},
+{
+  id:"barrio", unidad:"Unidad IV", tema:"Fracaso escolar",
+  titulo:"«Vienen sin estimulación»",
+  escena:"Reunión de articulación con la primaria del barrio. La directora de primaria cuenta que en primer grado repite uno de cada tres chicos: «Es que de este barrio vienen sin estimulación de la casa».",
+  pregunta:"¿Qué proponés?",
+  opciones:[
+    {v:"cierra", t:"Coincidís: hay que exigirles más a las familias.",
+     l:"Es el modelo del déficit: la causa queda en los chicos y en sus casas, y la escuela, fuera de la explicación. Pero cuando el fracaso es masivo y se concentra siempre en los mismos barrios, ya no se explica como una suma de déficits individuales (Terigi)."},
+    {v:"medio", t:"Organizás un taller para enseñarles a las familias a estimular a sus hijos.",
+     l:"Tiene buena intención, pero sigue buscando el problema fuera de la escuela. No se pregunta qué hace la escolaridad: cómo enseña, cómo evalúa, qué produce la repitencia."},
+    {v:"abre", t:"Proponés revisar juntos qué se enseña en sala de 5 y en primer grado, y cómo, para que el paso de un nivel al otro no expulse.",
+     l:"Terigi cambia lo que se mira: el fracaso es un problema de la escolaridad. Entre la trayectoria teórica y la real hay un dispositivo que va filtrando chicos (repitencia, sobreedad). Revisar ese dispositivo es construir posibilidad."}
+  ],
+  clave:"El fracaso escolar no es un atributo de los alumnos: es un problema de la escolaridad (Terigi).",
+  autores:["Terigi (fracaso masivo, trayectorias)","Baquero (educabilidad)"],
+  fichas:["Material de lectura Clase 14 · puntos 1 y 2","Material de lectura Clases 1 y 2 · punto 4.1 (la psicología al servicio de la clasificación)"],
+  oral:"Explicá por qué, según Terigi, el fracaso masivo no se explica con déficits individuales. Usá «trayectoria teórica» y «trayectoria real», y sumá a Baquero."
+},
+{
+  id:"mia", unidad:"Unidad IV", tema:"Evaluación",
+  titulo:"El informe de Mía",
+  escena:"Fin de año. Te toca escribir el informe de Mía, de sala de 4. El borrador que te pasaron dice: «No logra contar hasta 10. No reconoce los colores. Es dispersa. La familia no acompaña».",
+  pregunta:"¿Qué hacés con el informe?",
+  opciones:[
+    {v:"cierra", t:"Lo dejás así: es lo que se observó.",
+     l:"Aplicale la prueba de la Clase 15: si el texto solo dice lo que le falta, es evaluación para el control. Y tiene efecto performativo: el informe llega a la sala de 5 antes que Mía y organiza lo que se espere de ella."},
+    {v:"medio", t:"Lo suavizás: «Mía está en proceso de aprender a contar. Es un poco dispersa».",
+     l:"Cambia el tono, pero no la lógica: sigue mirando solo lo que falta y no dice nada sobre la propuesta de la sala. «Dispersa» sigue siendo una esencia, no una conducta."},
+    {v:"abre", t:"Lo reescribís: qué logra y en qué condiciones (cuenta hasta 6 jugando a la tienda, se concentra en la huerta) y qué va a hacer la sala para que avance.",
+     l:"Es evaluar para comprender: lee lo que hace Mía como información sobre la situación y compromete a la enseñanza. Describe conductas, no esencias, y entiende la educabilidad como una propiedad de la situación (Baquero)."}
+  ],
+  clave:"Evaluar es una decisión pedagógica y política: controlar cierra futuros, comprender los abre.",
+  autores:["Baquero (educabilidad)","Guerrero Ortiz (el tesoro escondido)"],
+  fichas:["Material de lectura Clase 15 (control y comprensión)","Material de lectura Clase 14 · punto 5","Material de lectura Clases 1 y 2 · punto 4.1"],
+  oral:"Explicá la diferencia entre evaluar para controlar y evaluar para comprender con el informe de Mía. Sumá la Unidad I: ¿para qué usó la escuela a la psicología durante buena parte del siglo XX?"
+}
+];
+
+/* =========================================================
+   NIVELES 1 y 3 de cada escena
+   n1: reconocer el concepto (el primero de "opciones" es el correcto)
+   n3: la repregunta de la mesa y qué tiene una buena respuesta
+   ========================================================= */
+const EXTRA = {
+  teoria:{
+    n1:{opciones:["Disciplina puente (Coll)","Oficio de alumno","Efecto Pygmalión"],
+        def:"La Psicología Educacional une psicología y educación en las dos direcciones: la teoría ayuda a leer lo que pasa en la sala, y lo que pasa en la sala le hace preguntas a la teoría.",
+        enEscena:"La docente piensa que teoría y práctica van por caminos separados. La idea de puente dice que se necesitan mutuamente."},
+    n3:{repregunta:"«¿Entonces la docente no necesita saber psicología? ¿Qué sabe ella que no sepa el investigador?»",
+        buena:["Nombré el modelo de co-construcción y lo diferencié de los de aplicación y transferencia","Usé a Coll: disciplina puente y triple finalidad (comprender, intervenir, mejorar)","Dije que el saber de la docente es situado: no es inferior al del investigador, es distinto","Di un ejemplo: la docente que nota que aprenden mejor jugando y se pregunta por qué"]}
+  },
+  brisa:{
+    n1:{opciones:["Oficio de alumno (Perrenoud)","Conflicto cognitivo","Sobrejustificación"],
+        def:"Ser alumno es un rol con reglas propias (cuándo hablar, cómo se hace la ronda, cómo se espera) que hay que aprender, además de los contenidos.",
+        enEscena:"Brisa todavía no conoce el ritual de la ronda. Le falta aprender el oficio; no tiene un déficit."},
+    n3:{repregunta:"«¿Y si le enseñás la ronda y Brisa igual no se queda? ¿No será que tiene un problema?»",
+        buena:["Distinguí describir una conducta de rotular una esencia («no tiene límites»)","Expliqué la dimensión de equidad: quien no trae los códigos escolares hace un doble aprendizaje","Nombré el currículum oculto (Jackson): lo que Brisa aprende sin que nadie lo haya planificado","No negué que pueda necesitar otra mirada, pero dije que primero se pregunta por la propuesta y después por la nena"]}
+  },
+  jugo:{
+    n1:{opciones:["Conflicto cognitivo (Piaget)","Currículum oculto","Factor protector"],
+        def:"Cuando la realidad no encaja con lo que el chico piensa, se produce un desequilibrio que lo obliga a reorganizar su esquema. Para Piaget, ese es el motor del aprendizaje.",
+        enEscena:"Trasvasar el jugo pone a prueba la idea de Joaquín de que «más alto es más»."},
+    n3:{repregunta:"«Si para Piaget el niño construye solo, ¿para qué sirve la docente?»",
+        buena:["Aclaré que, para Piaget, la docente diseña situaciones que provocan conflicto cognitivo","Traje a Vygotski: la enseñanza impulsa el desarrollo, con la ZDP y el andamiaje","Usé el cuadro comparativo: rol del otro, rol del lenguaje, motor del desarrollo","Concluí que son complementarias, con el ejemplo del trasvase en grupos"]}
+  },
+  stickers:{
+    n1:{opciones:["Sobrejustificación (Deci y Ryan)","Andamiaje","Trayectoria real"],
+        def:"Si se premia algo que el chico ya hacía por gusto, su interés propio puede bajar: empieza a hacerlo por el premio.",
+        enEscena:"Martina dibujaba por placer. La estrellita puede cambiar el motivo por el que dibuja."},
+    n3:{repregunta:"«¿Entonces nunca hay que usar premios?»",
+        buena:["Maticé: la motivación extrínseca no siempre es negativa, porque puede activar tareas que nadie haría por gusto","Dije que el problema aparece cuando desplaza a la intrínseca donde ya existía","Diferencié el elogio vacío del feedback procesual (autoeficacia de Bandura, atribución al esfuerzo de Weiner)","Conecté con Skinner: el refuerzo cambia la conducta, pero no explica el interés"]}
+  },
+  vak:{
+    n1:{opciones:["Estilo de aprendizaje","Educabilidad","Plasticidad neuronal"],
+        def:"Es la preferencia de una persona por cierta manera de percibir y procesar la información. No es una capacidad ni un rasgo fijo.",
+        enEscena:"Armar mesas por estilo convierte una preferencia en una etiqueta."},
+    n3:{repregunta:"«Si la evidencia es débil, ¿para qué estudiamos los estilos?»",
+        buena:["Dije que los estilos amplían la mirada docente y ayudan a diversificar las propuestas","Expliqué que la crítica (Pashler) apunta a enseñar «según el estilo» y a clasificar","Mostré que recorrer el ciclo de Kolb ofrece puntos de entrada para todos","Conecté con la Unidad IV: la etiqueta baja las expectativas (Pygmalión, educabilidad)"]}
+  },
+  lautaro:{
+    n1:{opciones:["Resiliencia","Aprendizaje significativo","Modelo de aplicación"],
+        def:"Es un proceso que permite desarrollarse bien a pesar de vivir en contextos de riesgo. Se construye con vínculos y apoyos: no es un rasgo de nacimiento.",
+        enEscena:"Lautaro vive en un contexto de riesgo. La sala puede ser un apoyo, y no solo un lugar donde «aguanta»."},
+    n3:{repregunta:"«Si la familia no cambia, ¿la escuela puede hacer algo de verdad?»",
+        buena:["Expliqué la resiliencia como un proceso que se construye en la relación (Rutter, Uriarte): no hay niños protegidos, hay entornos que protegen","Nombré a la docente como figura que puede sostener (Cyrulnik)","Di dos pasos de Henderson y Milstein con gestos concretos de sala","Conecté la autoeficacia y la autoestima (Clase 11) con los factores protectores"]}
+  },
+  flores:{
+    n1:{opciones:["Clima creativo (Ekvall)","Condicionamiento clásico","Zona de desarrollo próximo"],
+        def:"Es el contexto que favorece o frena la creatividad: libertad con encuadre, confianza, tiempo y apoyo a las ideas. De las cuatro pes, es la que más depende de la docente.",
+        enEscena:"El molde y el «que quede prolijo» definen el clima, más que los materiales."},
+    n3:{repregunta:"«¿Y la directora? Ella pidió algo prolijo. ¿Cómo lo resolvés con ella?»",
+        buena:["Usé las cuatro pes: persona, proceso, producto y clima","Expliqué por qué veinte flores iguales no son un producto creativo: les falta novedad","Propuse algo concreto: una consigna abierta con criterios y colgar todas las flores","Conecté con Robinson y con la Clase 11: el error castigado construye inseguridad"]}
+  },
+  tiago:{
+    n1:{opciones:["Efecto Pygmalión","Ciclo de Kolb","Oficio de alumno"],
+        def:"Lo que la docente espera de un chico se transmite en gestos pequeños (cuánto espera su respuesta, qué le pregunta, cómo lo ayuda) y termina influyendo en lo que el chico logra.",
+        enEscena:"Si la docente cree que «no se puede esperar mucho», le va a ofrecer menos, y Tiago va a lograr menos."},
+    n3:{repregunta:"«¿Estás diciendo que la familia no influye? ¿Que el contexto no importa?»",
+        buena:["No negué las dificultades: dije que cambia el lugar donde se buscan la explicación y la solución","Expliqué la educabilidad como una relación con el contexto (Baquero; Toscano y otros): si cambian las condiciones, cambia lo posible","Describí el círculo de la sospecha y su efecto performativo","Propuse acciones: describir conductas, preguntarme por la propuesta, registrar los logros"]}
+  },
+  barrio:{
+    n1:{opciones:["Fracaso escolar masivo (Terigi)","Autoeficacia","Andamiaje"],
+        def:"Cuando fracasan muchos chicos, y siempre de los mismos sectores, la explicación no está en cada chico: está en cómo funciona la escuela.",
+        enEscena:"En primer grado repite uno de cada tres chicos: no es el problema de un chico, es masivo."},
+    n3:{repregunta:"«¿Entonces la culpa es de las maestras?»",
+        buena:["Dije que no se trata de culpas individuales: es un problema de la escolaridad como dispositivo (Terigi)","Expliqué la diferencia entre trayectoria teórica y trayectoria real, y los mecanismos que filtran (repitencia, sobreedad)","Usé a Baquero: la educabilidad como propiedad de las situaciones","Recuperé la Unidad I: la psicología puesta al servicio de la clasificación buscó la causa en el niño"]}
+  },
+  mia:{
+    n1:{opciones:["Evaluar para comprender","Juego simbólico","Mediación"],
+        def:"Es leer lo que el chico hace como información para enseñar mejor: qué logra, en qué condiciones y qué va a hacer la sala para que avance.",
+        enEscena:"El borrador solo enumera lo que falta, y eso es control. Reescribirlo es comprender."},
+    n3:{repregunta:"«Pero un informe tiene que decir la verdad. ¿No estás maquillando lo que le falta?»",
+        buena:["Aclaré que comprender no es ocultar: se dice lo que falta y también lo que logra y en qué condiciones","Apliqué la prueba de la Clase 15: si el informe solo dice lo que falta, es control","Expliqué el efecto performativo del informe","Dije que evaluar es una decisión pedagógica y política (Guerrero Ortiz: buscar el tesoro escondido)"]}
+  }
+};
+
+const NIVELES = {
+  1:{nombre:"Reconocer", corto:"¿Qué concepto aparece?",
+     que:"Leés la escena y elegís qué concepto de la materia aparece en ella. Si no acertás, probás de nuevo.", para:"Si sentís que estás lejos, empezá acá."},
+  2:{nombre:"Decidir", corto:"¿Qué harías vos?",
+     que:"Elegís entre tres decisiones posibles y ves cómo se lee cada una con los autores.", para:"Para cuando ya reconocés los conceptos."},
+  3:{nombre:"Defender", corto:"Como en la mesa de examen",
+     que:"Sin opciones. Armás tu respuesta con dos autores y después pensás qué contestarías a la repregunta de la mesa.", para:"Para cerrar: es lo más parecido al final."}
+};
+
+const VERDICT = {
+  abre:  {label:"Abre posibilidades", icon:"✓"},
+  medio: {label:"A mitad de camino",  icon:"~"},
+  cierra:{label:"Cierra posibilidades", icon:"✕"}
+};
+
+/* ---------- progreso (solo en este celular) ---------- */
+const KEY = "casos-de-sala-v2";
+function loadProgress(){ try{ const p=JSON.parse(localStorage.getItem(KEY)); if(p&&p[1]&&p[2]&&p[3]) return p; }catch(e){} return {1:{},2:{},3:{}}; }
+function saveProgress(){ try{ localStorage.setItem(KEY, JSON.stringify(progress)); }catch(e){} }
+let progress = loadProgress();
+const doneCount = L => CASOS.filter(c=>progress[L][c.id]).length;
+
+/* ---------- utilidades ---------- */
+const app = document.getElementById("app");
+let state = {view:"home"};
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+const fmt = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+function nav(st, mode){
+  try{ if(mode==="replace") history.replaceState(st,""); else if(mode==="push") history.pushState(st,""); }catch(e){}
+}
+
+function checksHTML(items, extra){
+  return `<ul class="checks">${items.map(t=>`<li><label><input type="checkbox"> <span>${esc(t)}</span></label></li>`).join("")}
+    ${extra?`<li><label class="extra"><input type="checkbox"> <span>${esc(extra)}</span></label></li>`:""}</ul>`;
+}
+function fichasHTML(c){
+  return `<div class="card"><h3>Está en la ficha</h3><ul class="refs">${c.fichas.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></div>`;
+}
+
+/* ---------- pantalla 1: niveles ---------- */
+function renderHome(){ state={view:"home"};
+  const anyDone = [1,2,3].some(L=>doneCount(L));
+  const suggest = doneCount(1)<CASOS.length && !doneCount(2) ? 1 : (doneCount(2)<CASOS.length ? 2 : 3);
+  app.innerHTML = `
+    <div class="stack">
+      <div>
+        <div class="kicker">Psicología Educacional · Final oral</div>
+        <h1 style="margin-top:6px">Casos de sala</h1>
+        <p class="lead">Diez escenas de sala y tres niveles. La escena es la misma en los tres: lo que cambia es lo que te pide.</p>
+      </div>
+      <div class="levels">
+        ${[1,2,3].map(L=>{
+          const N=NIVELES[L], d=doneCount(L);
+          return `<button class="level ${L===suggest?"suggest":""}" data-l="${L}">
+            <span class="num">${L}</span>
+            <span class="body">
+              ${L===suggest?`<span class="hint">${d?"Seguí por acá":"Empezá por acá"}</span>`:""}
+              <span class="name" style="display:block">${N.nombre} <span style="font-weight:600;color:var(--muted)">· ${N.corto}</span></span>
+              <span class="what" style="display:block">${N.que}</span>
+              <span class="meta"><span class="bar"><i style="width:${Math.round(d/CASOS.length*100)}%"></i></span>${d} de ${CASOS.length}</span>
+            </span></button>`;}).join("")}
+      </div>
+      <div class="card">
+        <p><b>¿Por dónde arranco?</b> Si leíste poco, empezá por el nivel 1. Cada nivel prepara el siguiente, y podés saltar cuando quieras. Ninguno se bloquea.</p>
+      </div>
+    </div>
+    ${location.protocol==="file:"?"":`
+    <div class="card stack" style="margin-top:24px">
+      <p><b>¿Poca señal o pocos datos?</b> Bajalo una vez y usalo sin internet: se abre desde Descargas con el navegador.</p>
+      <a class="btn ghost" href="index.html" download="Casos_de_Sala.html">Descargar el juego</a>
+    </div>`}
+    <p class="foot">Cada respuesta te dice en qué ficha está el tema.<br>El juego no reemplaza las fichas: te lleva a ellas.</p>
+    ${anyDone?`<p style="text-align:center"><button class="linkbtn" id="reset">Borrar mi progreso</button></p>`:""}`;
+  app.querySelectorAll(".level").forEach(b=>b.onclick=()=>openLevel(+b.dataset.l,"push"));
+  const r=document.getElementById("reset");
+  if(r) r.onclick=()=>{ if(confirm("¿Borrar el progreso de este celular?")){ progress={1:{},2:{},3:{}}; saveProgress(); renderHome(); } };
+}
+
+/* ---------- pantalla 2: lista de casos de un nivel ---------- */
+function openLevel(L, mode){ state={view:"level", level:L}; nav({level:L}, mode);
+  const N=NIVELES[L], d=doneCount(L);
+  const units=[]; CASOS.forEach((c,i)=>{ let u=units.find(x=>x.u===c.unidad); if(!u){u={u:c.unidad,items:[]};units.push(u);} u.items.push({c,i}); });
+  app.innerHTML = `
+    <div class="topbar"><button class="back" id="back">‹ Niveles</button><span class="count">${d} de ${CASOS.length} hechos</span></div>
+    <div class="stack">
+      <div><span class="chip">Nivel ${L}</span><h2 style="margin-top:8px">${N.nombre}: ${N.corto.toLowerCase()}</h2>
+        <p class="lead">${N.que}</p></div>
+      <button class="btn" id="go">${d===CASOS.length?"Repasar uno al azar":(d?"Seguir con el próximo":"Empezar")}</button>
+    </div>
+    ${units.map(u=>`<h3 class="unit-title">${esc(u.u)}</h3><div class="list">
+      ${u.items.map(({c,i})=>{ const v=progress[L][c.id]; const cls = L===2 ? (v||"") : (v?"abre":"");
+        const icon = L===2 && v ? VERDICT[v].icon : (v?"✓":"");
+        return `<button class="item" data-i="${i}"><span class="dot ${cls}" aria-hidden="true">${icon}</span>
+          <span class="t">${esc(c.titulo)}<small>${esc(c.tema)}${v?" · hecho":""}</small></span><span aria-hidden="true">›</span></button>`;}).join("")}
+    </div>`).join("")}`;
+  document.getElementById("back").onclick=()=>history.back();
+  app.querySelectorAll(".item").forEach(b=>b.onclick=()=>openCase(L,+b.dataset.i,"push"));
+  document.getElementById("go").onclick=()=>{
+    const pend=CASOS.map((c,i)=>i).filter(i=>!progress[L][CASOS[i].id]);
+    openCase(L, pend.length?pend[0]:Math.floor(Math.random()*CASOS.length), "push");
+  };
+  window.scrollTo(0,0);
+}
+
+/* ---------- pantalla 3: un caso en un nivel ---------- */
+function openCase(L, i, mode){
+  state={view:"case", level:L, idx:i, order:shuffle([0,1,2]), chosen:null, wrong:[], stage:0};
+  nav({level:L, c:i}, mode);
+  renderCase(); window.scrollTo(0,0);
+}
+
+function caseHeader(c){
+  const L=state.level;
+  return `<div class="topbar"><button class="back" id="back">‹ Nivel ${L}</button>
+      <span class="count">Caso ${state.idx+1} de ${CASOS.length}</span></div>
+    <div class="stack">
+      <div><span class="chip">Nivel ${L} · ${esc(c.unidad)}</span></div>
+      <h2>${esc(c.titulo)}</h2>
+      <p class="scene">${esc(c.escena)}</p>`;
+}
+function caseFooter(){
+  const L=state.level, nextLevel = L<3 ? `<button class="crosslink" id="upLevel">Probá este mismo caso en el nivel ${L+1} ›</button>` : "";
+  return `${nextLevel}<div class="row"><button class="btn ghost" id="list">Lista</button><button class="btn" id="next">Siguiente caso ›</button></div>`;
+}
+function bindCommon(){
+  document.getElementById("back").onclick=()=>history.back();
+  const l=document.getElementById("list"); if(l) l.onclick=()=>history.back();
+  const n=document.getElementById("next"); if(n) n.onclick=()=>openCase(state.level,(state.idx+1)%CASOS.length,"replace");
+  const u=document.getElementById("upLevel"); if(u) u.onclick=()=>openCase(state.level+1,state.idx,"replace");
+}
+
+function renderCase(){
+  const c=CASOS[state.idx];
+  if(state.level===1) return renderN1(c);
+  if(state.level===2) return renderN2(c);
+  return renderN3(c);
+}
+
+/* Nivel 1: reconocer el concepto */
+function renderN1(c){
+  const x=EXTRA[c.id].n1, solved=state.chosen===0;
+  const opts=state.order.map(k=>{
+    const cls = (k===0&&solved)?"ok":(state.wrong.includes(k)?"no":"");
+    const tick = cls==="ok"?"✓":(cls==="no"?"✕":"");
+    return `<button class="opt ${cls}" data-k="${k}" ${solved||state.wrong.includes(k)?"disabled":""}>
+      ${tick?`<span class="tick">${tick}</span>`:""}<span class="otext">${esc(x.opciones[k])}</span></button>`;}).join("");
+  const miss = state.wrong.length && !solved;
+  app.innerHTML = caseHeader(c) + `
+      <p class="question">¿Qué concepto de la materia aparece en esta escena?</p>
+      <div class="opts concepts">${opts}</div>
+      ${miss?`<p class="msg otro">Ese no es. Volvé a leer la escena y probá con otro: acá equivocarse no cuesta nada.</p>`:""}
+      <div id="after" class="${solved?"":"hidden"} stack">
+        <p class="msg abre">¡Es ese! ${state.wrong.length?"Lo encontraste.":"Lo reconociste de primera."}</p>
+        <div class="card key"><h3>Qué es</h3><p class="big" style="margin-top:8px">${esc(x.def)}</p>
+          <p style="margin-top:10px"><b>En esta escena:</b> ${esc(x.enEscena)}</p></div>
+        ${fichasHTML(c)}
+        ${caseFooter()}
+      </div>
+    </div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.k;
+    if(k===0){ state.chosen=0; progress[1][c.id]=true; saveProgress(); renderN1(c);
+      requestAnimationFrame(()=>document.getElementById("after").scrollIntoView({behavior:"smooth",block:"start"})); }
+    else { state.wrong.push(k); renderN1(c); }
+  });
+  bindCommon();
+}
+
+/* Nivel 2: decidir */
+function renderN2(c){
+  const answered=state.chosen!==null, chosenV=answered?c.opciones[state.chosen].v:null;
+  const opts=state.order.map(k=>{ const o=c.opciones[k];
+    return `<button class="opt ${answered?o.v:""}" data-k="${k}" ${answered?"disabled":""}>
+      <span class="verdict">${VERDICT[o.v].icon} ${VERDICT[o.v].label}${state.chosen===k?'<span class="mine">TU ELECCIÓN</span>':""}</span>
+      <span class="otext">${esc(o.t)}</span><span class="reading">${esc(o.l)}</span></button>`;}).join("");
+  app.innerHTML = caseHeader(c) + `
+      <p class="question">${esc(c.pregunta)}</p>
+      <div class="opts ${answered?"answered":""}">${opts}</div>
+      <div id="after" class="${answered?"":"hidden"} stack">
+        <p class="msg ${chosenV==="abre"?"abre":"otro"}">${chosenV==="abre"
+          ? "Esa es la decisión que el final espera. Ahora tenés que poder explicarla con autores."
+          : "No pasa nada: equivocarse acá no cuesta nada. Leé las tres opciones: entender por qué una cierra también suma en el oral."}</p>
+        <div class="card key"><h3>Para el oral</h3><p class="big" style="margin-top:8px">${esc(c.clave)}</p>
+          <div class="tags">${c.autores.map(a=>`<span class="tag">${esc(a)}</span>`).join("")}</div></div>
+        ${fichasHTML(c)}
+        <div class="card"><h3>Así te lo pueden preguntar en el final</h3><p style="margin-top:8px">${esc(c.oral)}</p></div>
+        ${caseFooter()}
+      </div>
+    </div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(state.chosen!==null) return;
+    const k=+b.dataset.k; state.chosen=k;
+    const rank={abre:3,medio:2,cierra:1}, prev=progress[2][c.id], v=c.opciones[k].v;
+    if(!prev||rank[v]>rank[prev]) progress[2][c.id]=v; saveProgress();
+    renderN2(c);
+    requestAnimationFrame(()=>app.querySelector(".opts").scrollIntoView({behavior:"smooth",block:"start"}));
+  });
+  bindCommon();
+}
+
+/* Nivel 3: defender sin opciones + repregunta */
+function renderN3(c){
+  const x=EXTRA[c.id].n3, s=state.stage;
+  app.innerHTML = caseHeader(c) + `
+      <div class="card stack">
+        <h3>Sin opciones esta vez</h3>
+        <p class="question" style="font-size:1.1rem">¿Qué harías vos? Armá tu respuesta como si estuvieras en la mesa de examen:</p>
+        <ol class="refs"><li>Qué está pasando en la escena, con el nombre del concepto</li><li>Qué decisión tomarías</li><li>Dos autores que la sostengan</li><li>Una conexión con otra unidad</li></ol>
+        ${s===0?`<button class="btn" id="toS1">Ya la pensé: ver la repregunta ›</button>`:""}
+      </div>
+      <div class="${s>=1?"":"hidden"} stack" id="s1">
+        <div class="ask"><div class="who">La mesa te repregunta</div><p class="q">${esc(x.repregunta)}</p></div>
+        ${s===1?`<button class="btn" id="toS2">Ver qué tiene una buena respuesta ›</button>`:""}
+      </div>
+      <div class="${s>=2?"":"hidden"} stack" id="s2">
+        <div class="card key stack"><h3>Una buena respuesta tiene…</h3>
+          <p style="color:var(--muted);font-size:.95rem">Marcá lo que tuviste en cuenta. No hace falta todo: con dos o tres ya estás bien encaminada.</p>
+          ${checksHTML(x.buena)}
+          <div class="tags">${c.autores.map(a=>`<span class="tag">${esc(a)}</span>`).join("")}</div>
+        </div>
+        ${fichasHTML(c)}
+        <div class="card"><p>¿Te trabaste? Es normal: este es el nivel más difícil.</p>
+          <button class="crosslink" id="downLevel">Mirá las tres decisiones de este caso en el nivel 2 ›</button></div>
+        ${caseFooter()}
+      </div>
+    </div>`;
+  const go=(st,id)=>{ state.stage=st; if(st===2){progress[3][c.id]=true; saveProgress();} renderN3(c);
+    requestAnimationFrame(()=>document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"})); };
+  const a=document.getElementById("toS1"); if(a) a.onclick=()=>go(1,"s1");
+  const b=document.getElementById("toS2"); if(b) b.onclick=()=>go(2,"s2");
+  const d=document.getElementById("downLevel"); if(d) d.onclick=()=>openCase(2,state.idx,"replace");
+  bindCommon();
+}
+
+/* ---------- navegación con el botón "atrás" del celular ---------- */
+window.addEventListener("popstate",e=>{
+  const st=e.state||{};
+  if(st.c!==undefined) openCase(st.level, st.c, null);
+  // si venía de un caso, vuelve a la lista del nivel en el que estaba (puede haber saltado de nivel)
+  else if(st.level) openLevel(state.view==="case" ? state.level : st.level, "replace");
+  else renderHome();
+});
+
+try{ history.replaceState({}, ""); }catch(e){}
+renderHome();
+</script>
+</body>
+</html>
